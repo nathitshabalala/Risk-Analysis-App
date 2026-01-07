@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{% if threat %}Edit{% else %}Add{% endif %} Threat - Risk Analysis Tool{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-{% if threat %}pencil{% else %}plus-circle{% endif %}"></i>
+                    {% if threat %}Edit Threat{% else %}Add New Threat{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Threat Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ threat.name if threat else '' }}" required>
+                        <small class="form-text text-muted">
+                            Example: Brute-force attacks on weak passwords
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ threat.description if threat else '' }}</textarea>
+                        <small class="form-text text-muted">
+                            Provide details about how this threat could affect your organisation
+                        </small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="impact_score" class="form-label">Impact Score <span class="text-danger">*</span></label>
+                            <select class="form-select" id="impact_score" name="impact_score" required>
+                                <option value="">Select impact level...</option>
+                                <option value="1" {% if threat and threat.impact_score == 1 %}selected{% endif %}>1 - Very Low</option>
+                                <option value="2" {% if threat and threat.impact_score == 2 %}selected{% endif %}>2 - Low</option>
+                                <option value="3" {% if threat and threat.impact_score == 3 %}selected{% endif %}>3 - Moderate</option>
+                                <option value="4" {% if threat and threat.impact_score == 4 %}selected{% endif %}>4 - High</option>
+                                <option value="5" {% if threat and threat.impact_score == 5 %}selected{% endif %}>5 - Critical</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                How severe would the consequences be?
+                            </small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="likelihood_score" class="form-label">Likelihood Score <span class="text-danger">*</span></label>
+                            <select class="form-select" id="likelihood_score" name="likelihood_score" required>
+                                <option value="">Select likelihood...</option>
+                                <option value="1" {% if threat and threat.likelihood_score == 1 %}selected{% endif %}>1 - Rare</option>
+                                <option value="2" {% if threat and threat.likelihood_score == 2 %}selected{% endif %}>2 - Unlikely</option>
+                                <option value="3" {% if threat and threat.likelihood_score == 3 %}selected{% endif %}>3 - Possible</option>
+                                <option value="4" {% if threat and threat.likelihood_score == 4 %}selected{% endif %}>4 - Likely</option>
+                                <option value="5" {% if threat and threat.likelihood_score == 5 %}selected{% endif %}>5 - Highly Likely</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                How often could this happen?
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong><i class="bi bi-info-circle"></i> Risk Calculation:</strong>
+                        Total Risk = Impact × Likelihood
+                        <ul class="mb-0 mt-2">
+                            <li>1-5: Low Risk </li>
+                            <li>6-12: Medium Risk </li>
+                            <li>13-19: High Risk </li>
+                            <li>20-25: Critical Risk </li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="countermeasure" class="form-label">Countermeasures / Mitigation Strategy</label>
+                        <textarea class="form-control" id="countermeasure" name="countermeasure" rows="3">{{ threat.countermeasure if threat else '' }}</textarea>
+                        <small class="form-text text-muted">
+                            What controls or actions will you put in place to reduce this risk?
+                        </small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">Residual Risk Assessment (After Mitigation)</h5>
+                    <p class="text-muted">
+                        After applying your countermeasures, re-score the impact and likelihood to calculate the residual risk
+                    </p>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="residual_impact" class="form-label">Residual Impact</label>
+                            <select class="form-select" id="residual_impact" name="residual_impact">
+                                <option value="">Not assessed yet</option>
+                                <option value="1" {% if threat and threat.residual_impact == 1 %}selected{% endif %}>1 - Very Low</option>
+                                <option value="2" {% if threat and threat.residual_impact == 2 %}selected{% endif %}>2 - Low</option>
+                                <option value="3" {% if threat and threat.residual_impact == 3 %}selected{% endif %}>3 - Moderate</option>
+                                <option value="4" {% if threat and threat.residual_impact == 4 %}selected{% endif %}>4 - High</option>
+                                <option value="5" {% if threat and threat.residual_impact == 5 %}selected{% endif %}>5 - Critical</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="residual_likelihood" class="form-label">Residual Likelihood</label>
+                            <select class="form-select" id="residual_likelihood" name="residual_likelihood">
+                                <option value="">Not assessed yet</option>
+                                <option value="1" {% if threat and threat.residual_likelihood == 1 %}selected{% endif %}>1 - Rare</option>
+                                <option value="2" {% if threat and threat.residual_likelihood == 2 %}selected{% endif %}>2 - Unlikely</option>
+                                <option value="3" {% if threat and threat.residual_likelihood == 3 %}selected{% endif %}>3 - Possible</option>
+                                <option value="4" {% if threat and threat.residual_likelihood == 4 %}selected{% endif %}>4 - Likely</option>
+                                <option value="5" {% if threat and threat.residual_likelihood == 5 %}selected{% endif %}>5 - Highly Likely</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {% if threat %}Update{% else %}Save{% endif %} Threat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

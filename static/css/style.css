@@ -1,0 +1,171 @@
+:root {
+  --risk-critical: #dc3545;
+  --risk-high: #fd7e14;
+  --risk-medium: #ffc107;
+  --risk-low: #28a745;
+}
+
+body {
+  background-color: #f8f9fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  font-weight: 600;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.125);
+}
+
+/* Risk Level Badges */
+.risk-badge {
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  margin: 0.5rem;
+}
+
+.risk-badge h3 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.risk-badge p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.risk-critical {
+  background-color: rgba(220, 53, 69, 0.1);
+  border: 2px solid var(--risk-critical);
+  color: var(--risk-critical);
+}
+
+.risk-high {
+  background-color: rgba(253, 126, 20, 0.1);
+  border: 2px solid var(--risk-high);
+  color: var(--risk-high);
+}
+
+.risk-medium {
+  background-color: rgba(255, 193, 7, 0.1);
+  border: 2px solid var(--risk-medium);
+  color: var(--risk-medium);
+}
+
+.risk-low {
+  background-color: rgba(40, 167, 69, 0.1);
+  border: 2px solid var(--risk-low);
+  color: var(--risk-low);
+}
+
+/* Table Badge Styles */
+.risk-badge-critical {
+  background-color: var(--risk-critical);
+  color: white;
+  padding: 0.35rem 0.65rem;
+  font-weight: 600;
+}
+
+.risk-badge-high {
+  background-color: var(--risk-high);
+  color: white;
+  padding: 0.35rem 0.65rem;
+  font-weight: 600;
+}
+
+.risk-badge-medium {
+  background-color: var(--risk-medium);
+  color: #000;
+  padding: 0.35rem 0.65rem;
+  font-weight: 600;
+}
+
+.risk-badge-low {
+  background-color: var(--risk-low);
+  color: white;
+  padding: 0.35rem 0.65rem;
+  font-weight: 600;
+}
+
+/* Table Styles */
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+.table thead th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}
+
+/* Form Styles */
+.form-label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Button Styles */
+.btn {
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+}
+
+/* Chart Container */
+canvas {
+  max-height: 300px;
+}
+
+/* Footer */
+footer {
+  margin-top: auto;
+  border-top: 1px solid #dee2e6;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .risk-badge h3 {
+    font-size: 2rem;
+  }
+
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .table-responsive {
+    font-size: 0.9rem;
+  }
+}
+
+/* Alert Styles */
+.alert {
+  border-left: 4px solid;
+}
+
+.alert-info {
+  border-left-color: #0dcaf0;
+}
+
+/* Empty State */
+.text-center .bi-inbox {
+  opacity: 0.3;
+}

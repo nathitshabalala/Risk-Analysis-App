@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Risk Analysis Tool{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 mb-3">
+            <i class="bi bi-speedometer2"></i> Risk Assessment Dashboard
+        </h1>
+        <p class="lead text-muted">
+            Comprehensive overview of identified threats and their risk levels based on the OCTAVE framework
+        </p>
+    </div>
+</div>
+
+ Summary Cards 
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <h5 class="card-title text-muted">Total Threats</h5>
+                <h2 class="display-4 text-primary">{{ total_threats }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger">
+            <div class="card-body text-center">
+                <h5 class="card-title text-muted">Total Risk Score</h5>
+                <h2 class="display-4 text-danger">{{ total_risk_sum }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <h5 class="card-title text-muted">Residual Risk Score</h5>
+                <h2 class="display-4 text-success">{{ residual_risk_sum }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <h5 class="card-title text-muted">Risk Reduction</h5>
+                <h2 class="display-4 text-info">{{ "%.1f"|format(improvement_percentage) }}%</h2>
+                <small class="text-muted">{{ improvement }} points reduced</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+ Charts Row 
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Total Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="totalRiskChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Residual Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="residualRiskChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+ Risk Level Summary 
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Risk Level Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="risk-badge risk-critical">
+                            <h3>{{ risk_counts['Critical'] }}</h3>
+                            <p>Critical Risks</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="risk-badge risk-high">
+                            <h3>{{ risk_counts['High'] }}</h3>
+                            <p>High Risks</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="risk-badge risk-medium">
+                            <h3>{{ risk_counts['Medium'] }}</h3>
+                            <p>Medium Risks</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="risk-badge risk-low">
+                            <h3>{{ risk_counts['Low'] }}</h3>
+                            <p>Low Risks</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ Threats Table 
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Identified Threats</h5>
+                <a href="{{ url_for('new_threat') }}" class="btn btn-light btn-sm">
+                    <i class="bi bi-plus-circle"></i> Add New Threat
+                </a>
+            </div>
+            <div class="card-body">
+                {% if threats %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Threat Name</th>
+                                <th>Impact</th>
+                                <th>Likelihood</th>
+                                <th>Total Risk</th>
+                                <th>Risk Level</th>
+                                <th>Residual Risk</th>
+                                <th>Residual Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for threat in threats %}
+                            <tr>
+                                <td>
+                                    <strong>{{ threat.name }}</strong>
+                                    {% if threat.description %}
+                                    <br><small class="text-muted">{{ threat.description[:100] }}...</small>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-secondary">{{ threat.impact_score }}</span></td>
+                                <td><span class="badge bg-secondary">{{ threat.likelihood_score }}</span></td>
+                                <td><strong>{{ threat.total_risk }}</strong></td>
+                                <td>
+                                    <span class="badge risk-badge-{{ threat.risk_level.lower() }}">
+                                        {{ threat.risk_level }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ threat.residual_risk }}</strong></td>
+                                <td>
+                                    <span class="badge risk-badge-{{ threat.residual_level.lower() }}">
+                                        {{ threat.residual_level }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('edit_threat', id=threat.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_threat', id=threat.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this threat?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h4 class="mt-3">No threats recorded yet</h4>
+                    <p class="text-muted">Start by adding a new threat or load the sample data from the Dis-Chem case study</p>
+                    <a href="{{ url_for('new_threat') }}" class="btn btn-primary me-2">
+                        <i class="bi bi-plus-circle"></i> Add Threat
+                    </a>
+                    <a href="{{ url_for('load_sample_data') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-database"></i> Load Sample Data
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Prepare data for charts
+    const riskCounts = {
+        'Critical': {{ risk_counts['Critical'] }},
+        'High': {{ risk_counts['High'] }},
+        'Medium': {{ risk_counts['Medium'] }},
+        'Low': {{ risk_counts['Low'] }}
+    };
+    
+    const residualCounts = {
+        'Critical': {{ residual_counts['Critical'] }},
+        'High': {{ residual_counts['High'] }},
+        'Medium': {{ residual_counts['Medium'] }},
+        'Low': {{ residual_counts['Low'] }}
+    };
+    
+    // Total Risk Pie Chart
+    const totalRiskCtx = document.getElementById('totalRiskChart').getContext('2d');
+    new Chart(totalRiskCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Critical', 'High', 'Medium', 'Low'],
+            datasets: [{
+                data: [
+                    riskCounts['Critical'],
+                    riskCounts['High'],
+                    riskCounts['Medium'],
+                    riskCounts['Low']
+                ],
+                backgroundColor: [
+                    '#dc3545',
+                    '#fd7e14',
+                    '#ffc107',
+                    '#28a745'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Distribution of Total Risks Before Mitigation'
+                }
+            }
+        }
+    });
+    
+    // Residual Risk Bar Chart
+    const residualRiskCtx = document.getElementById('residualRiskChart').getContext('2d');
+    new Chart(residualRiskCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Critical', 'High', 'Medium', 'Low'],
+            datasets: [{
+                label: 'Number of Threats',
+                data: [
+                    residualCounts['Critical'],
+                    residualCounts['High'],
+                    residualCounts['Medium'],
+                    residualCounts['Low']
+                ],
+                backgroundColor: [
+                    '#dc3545',
+                    '#fd7e14',
+                    '#ffc107',
+                    '#28a745'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Distribution of Residual Risks After Mitigation'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
